@@ -1,0 +1,69 @@
+=== 1. Đối chiếu bất đẳng thức với vét cạn (N=7) ===
+  Đúng với cả 49 cấu hình (NR, NW)
+
+=== 2. Đọc nhiều: NR=1, NW=7 ===
+  WRITE x='v1' v1 -> S1,S2,S3,S4,S5,S6,S7
+  READ  x <- S4 = 'v1' v1
+  WRITE x='v2' v2 -> S1,S2,S3,S4,S5,S6,S7
+  READ  x <- S4 = 'v2' v2
+  WRITE x='v3' v3 -> S1,S2,S3,S4,S5,S6,S7
+  READ  x <- S3 = 'v3' v3
+  Chịu được 6 node chết khi đọc, 0 node chết khi ghi
+  chết 0: đọc được, ghi được
+  chết 1: đọc được, ghi KHÔNG
+  chết 2: đọc được, ghi KHÔNG
+  chết 3: đọc được, ghi KHÔNG
+  chết 4: đọc được, ghi KHÔNG
+  chết 5: đọc được, ghi KHÔNG
+  chết 6: đọc được, ghi KHÔNG
+  chết 7: đọc KHÔNG, ghi KHÔNG
+
+=== 2. Cân bằng: NR=3, NW=5 ===
+  WRITE x='v1' v1 -> S1,S2,S3,S5,S6
+  READ  x <- S4,S6,S7 = 'v1' v1
+  WRITE x='v2' v2 -> S1,S2,S4,S5,S6
+  READ  x <- S1,S4,S6 = 'v2' v2
+  WRITE x='v3' v3 -> S1,S3,S4,S5,S7
+  READ  x <- S2,S5,S7 = 'v3' v3
+  Chịu được 4 node chết khi đọc, 2 node chết khi ghi
+  chết 0: đọc được, ghi được
+  chết 1: đọc được, ghi được
+  chết 2: đọc được, ghi được
+  chết 3: đọc được, ghi KHÔNG
+  chết 4: đọc được, ghi KHÔNG
+  chết 5: đọc KHÔNG, ghi KHÔNG
+  chết 6: đọc KHÔNG, ghi KHÔNG
+  chết 7: đọc KHÔNG, ghi KHÔNG
+
+=== 2. Ghi nhiều: NR=4, NW=4 ===
+  WRITE x='v1' v1 -> S1,S2,S3,S5
+  READ  x <- S1,S4,S5,S6 = 'v1' v1
+  WRITE x='v2' v2 -> S1,S2,S4,S6
+  READ  x <- S1,S4,S5,S7 = 'v2' v2
+  WRITE x='v3' v3 -> S1,S3,S4,S5
+  READ  x <- S1,S2,S5,S6 = 'v3' v3
+  Chịu được 3 node chết khi đọc, 3 node chết khi ghi
+  chết 0: đọc được, ghi được
+  chết 1: đọc được, ghi được
+  chết 2: đọc được, ghi được
+  chết 3: đọc được, ghi được
+  chết 4: đọc KHÔNG, ghi KHÔNG
+  chết 5: đọc KHÔNG, ghi KHÔNG
+  chết 6: đọc KHÔNG, ghi KHÔNG
+  chết 7: đọc KHÔNG, ghi KHÔNG
+
+=== 3. Cấu hình sai bị từ chối ===
+  NR=3, NW=4: NR + NW <= N: read quorum có thể không giao write quorum
+  NR=5, NW=3: NW <= N/2: hai write quorum có thể rời nhau
+  NR=2, NW=2: NR + NW <= N: read quorum có thể không giao write quorum; NW <= N/2: hai write quorum có thể rời nhau
+
+=== 4. Hậu quả nếu bỏ kiểm tra ===
+ a) NR=3, NW=4: đọc dữ liệu cũ
+  WRITE x='moi' v1 -> S1,S2,S3,S4
+  READ  x <- S5,S6,S7 = None v0
+ b) NR=5, NW=3: hai lần ghi cùng version
+  WRITE x='A' v1 -> S1,S2,S3
+  WRITE x='B' v1 -> S4,S5,S6
+  Xung đột ghi-ghi: A và B đều là v1
+
+[SYSTEM] PASS
